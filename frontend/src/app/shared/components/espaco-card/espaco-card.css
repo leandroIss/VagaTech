@@ -1,0 +1,12 @@
+:host { display: block; height: 100%; }
+.blueprint-card { height: 100%; }
+.card__foto { position: relative; }
+.card__selos { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 2; display: flex; gap: var(--space-1); }
+.card__tipo {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--color-slate-light);
+  margin-bottom: var(--space-1);
+}

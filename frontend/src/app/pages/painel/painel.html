@@ -1,0 +1,157 @@
+<main id="conteudo-principal" class="painel">
+  <div class="container">
+
+    <header class="painel__head">
+      <div>
+        <p class="eyebrow">Painel do proprietário</p>
+        <h1>Olá, {{ auth.usuario()?.nome }}</h1>
+      </div>
+      <a routerLink="/painel/anunciar" class="btn btn--primary">Anunciar novo espaço</a>
+    </header>
+
+    @if (mensagem(); as m) {
+      <p class="alerta" [class.alerta--ok]="m.tipo === 'ok'" [attr.role]="m.tipo === 'ok' ? 'status' : 'alert'">
+        {{ m.texto }} @if (m.tipo === 'erro' && m.texto.includes('Pro')) { <a routerLink="/planos">Ver planos</a> }
+      </p>
+    }
+
+    @if (carregando() && !resumo()) {
+      <div class="painel__metricas" aria-busy="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    } @else if (falhou()) {
+      <div class="estado estado--erro" role="alert">
+        <p>Não conseguimos carregar o seu painel. Tente de novo em instantes.</p>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="carregar()">Tentar de novo</button>
+      </div>
+    } @else {
+
+      <!-- RESUMO FINANCEIRO -->
+      @if (resumo(); as r) {
+        <section aria-labelledby="fin-titulo">
+          <h2 id="fin-titulo" class="sr-only">Resumo financeiro</h2>
+          <dl class="painel__metricas">
+            <div class="metrica metrica--destaque"><dt>Faturamento líquido</dt><dd>{{ formatarMoeda(r.faturamentoLiquido) }}</dd><small>Bruto {{ formatarMoeda(r.faturamentoBruto) }}</small></div>
+            <div class="metrica"><dt>Taxas da plataforma</dt><dd>{{ formatarMoeda(r.taxasDescontadas) }}</dd><small>{{ r.plano.taxaPercentual }}% por reserva</small></div>
+            <div class="metrica"><dt>Reservas ativas</dt><dd>{{ r.reservasAtivas }}</dd><small>{{ r.reservasPendentes }} aguardando você</small></div>
+            <div class="metrica"><dt>Espaços em destaque</dt><dd>{{ r.espacosDestacados }}</dd>
+              <small>{{ r.gastoComDestaques > 0 ? 'Gasto: ' + formatarMoeda(r.gastoComDestaques) : 'Nenhum gasto com destaques' }}</small></div>
+          </dl>
+
+          <div class="plano-card" [class.plano-card--pro]="ehPro()">
+            <div>
+              <p class="plano-card__nome">Plano {{ r.plano.plano }}</p>
+              @if (ehPro()) {
+                <p>Espaços ilimitados, destaques incluídos e selo de verificado
+                  @if (r.plano.expiraEm) { até {{ formatarData(r.plano.expiraEm) }} }.</p>
+              } @else {
+                <p>{{ r.plano.espacosAtivos }} de {{ r.plano.limiteEspacos }} espaço ativo. Taxa de {{ r.plano.taxaPercentual }}% por reserva.</p>
+                <div class="plano-card__barra" role="progressbar" [attr.aria-valuenow]="usoPlano()" aria-valuemin="0" aria-valuemax="100" aria-label="Uso do limite de espaços">
+                  <span [style.width.%]="usoPlano()"></span>
+                </div>
+              }
+            </div>
+            @if (ehPro()) {
+              <button type="button" class="btn btn--ghost btn--sm" (click)="cancelarPlano()" [disabled]="ocupado() === 'plano'">Cancelar renovação</button>
+            } @else {
+              <a routerLink="/planos" class="btn btn--accent btn--sm">Fazer upgrade para o Pro</a>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- RESERVAS RECEBIDAS -->
+      <section class="painel__secao" aria-labelledby="rec-titulo">
+        <h2 id="rec-titulo">Reservas dos seus espaços @if (pendentes().length) { <span class="selo selo--destaque">{{ pendentes().length }} pendente(s)</span> }</h2>
+        @if (recebidas().length === 0) {
+          <div class="estado"><p>Nenhum pedido de reserva ainda. Quando alguém reservar um dos seus espaços, ele aparece aqui.</p></div>
+        } @else {
+          <ul class="linhas">
+            @for (r of recebidas(); track r.id) {
+              <li class="linha">
+                <div class="linha__main">
+                  <p class="linha__titulo">{{ r.espacoTitulo }}</p>
+                  <p class="linha__meta">{{ r.locatarioNome }}: {{ formatarData(r.dataInicio) }} a {{ formatarData(r.dataFim) }} ({{ r.meses }} meses)</p>
+                  <p class="linha__meta">Bruto {{ formatarMoeda(r.valorBruto) }}, taxa {{ formatarMoeda(r.valorTaxa) }} ({{ r.taxaPercentual }}%), <strong>líquido {{ formatarMoeda(r.valorLiquido) }}</strong></p>
+                </div>
+                <div class="linha__acoes">
+                  <span class="status" [class]="'status--' + r.status">{{ statusReserva(r) }}</span>
+                  @if (r.status === 'Pendente') {
+                    <button type="button" class="btn btn--primary btn--sm" (click)="confirmar(r)" [disabled]="ocupado() !== null">Confirmar</button>
+                    <button type="button" class="btn btn--ghost btn--sm" (click)="recusar(r)" [disabled]="ocupado() !== null">Recusar</button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- MEUS ESPAÇOS -->
+      <section class="painel__secao" aria-labelledby="esp-titulo">
+        <h2 id="esp-titulo">Meus espaços</h2>
+        @if (meus().length === 0) {
+          <div class="estado">
+            <p>Você ainda não anunciou nenhum espaço.</p>
+            <a routerLink="/painel/anunciar" class="btn btn--primary btn--sm">Anunciar meu primeiro espaço</a>
+          </div>
+        } @else {
+          <ul class="linhas">
+            @for (m of meus(); track m.espaco.id) {
+              <li class="linha">
+                <div class="linha__main">
+                  <p class="linha__titulo"><a [routerLink]="['/espacos', m.espaco.id]">{{ m.espaco.titulo }}</a>
+                    @if (m.espaco.isDestaque) { <span class="selo selo--destaque">Destaque</span> }
+                  </p>
+                  <p class="linha__meta">{{ labelTipo(m.espaco.tipo) }}, {{ formatarArea(m.espaco.areaM2) }}, {{ formatarValorMensal(m.espaco.valorMensal) }}</p>
+                  <p class="linha__meta">{{ labelDisponibilidade(m.espaco) }}
+                    @if (m.reservasPendentes > 0) { · {{ m.reservasPendentes }} pedido(s) pendente(s) }
+                    @if (m.destaqueAte) { · destaque até {{ formatarData(m.destaqueAte) }} }</p>
+                </div>
+                <div class="linha__acoes linha__acoes--col">
+                  @if (m.espaco.isDestaque) {
+                    <button type="button" class="btn btn--ghost btn--sm" (click)="removerDestaque(m)" [disabled]="ocupado() !== null">Remover destaque</button>
+                  } @else {
+                    <div class="destacar">
+                      <label class="sr-only" [for]="'dias-' + m.espaco.id">Duração do destaque</label>
+                      <select [id]="'dias-' + m.espaco.id" (change)="escolherDias(m, $event)" [value]="dias(m)">
+                        <option value="7">7 dias</option><option value="15">15 dias</option><option value="30">30 dias</option>
+                      </select>
+                      <button type="button" class="btn btn--accent btn--sm" (click)="destacar(m)" [disabled]="ocupado() !== null">
+                        {{ ehPro() ? 'Destacar grátis' : 'Destacar por ' + formatarMoeda(precoDestaque(m)) }}
+                      </button>
+                    </div>
+                  }
+                  <button type="button" class="btn btn--ghost btn--sm" (click)="excluir(m)" [disabled]="ocupado() !== null">Apagar anúncio</button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <!-- MINHAS RESERVAS (como locatário) -->
+      <section class="painel__secao" aria-labelledby="min-titulo">
+        <h2 id="min-titulo">Espaços que eu reservei</h2>
+        @if (minhas().length === 0) {
+          <div class="estado"><p>Você não fez nenhuma reserva.</p><a routerLink="/espacos" class="btn btn--ghost btn--sm">Buscar espaços</a></div>
+        } @else {
+          <ul class="linhas">
+            @for (r of minhas(); track r.id) {
+              <li class="linha">
+                <div class="linha__main">
+                  <p class="linha__titulo"><a [routerLink]="['/espacos', r.espacoId]">{{ r.espacoTitulo }}</a></p>
+                  <p class="linha__meta">{{ formatarData(r.dataInicio) }} a {{ formatarData(r.dataFim) }} ({{ r.meses }} meses), total {{ formatarMoeda(r.valorBruto) }}</p>
+                </div>
+                <div class="linha__acoes">
+                  <span class="status" [class]="'status--' + r.status">{{ statusReserva(r) }}</span>
+                  @if (podeCancelar(r)) {
+                    <button type="button" class="btn btn--ghost btn--sm" (click)="cancelar(r)" [disabled]="ocupado() !== null">Cancelar</button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+</main>

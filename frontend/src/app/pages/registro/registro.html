@@ -1,0 +1,76 @@
+<main id="conteudo-principal" class="login">
+  <div class="container login__grid">
+
+    <section class="login__panel" aria-hidden="true">
+      <div class="blueprint-card blueprint-card--panel">
+        <div class="blueprint-card__corner blueprint-card__corner--tl"></div>
+        <div class="blueprint-card__corner blueprint-card__corner--tr"></div>
+        <div class="blueprint-card__corner blueprint-card__corner--bl"></div>
+        <div class="blueprint-card__corner blueprint-card__corner--br"></div>
+        <p class="eyebrow">Plano gratuito</p>
+        <h2>Anuncie seu primeiro espaço sem pagar nada.</h2>
+        <p class="login__panel-desc">
+          Sem cartão de crédito. Você só paga uma taxa sobre as reservas que fechar. Quando quiser anunciar
+          mais espaços, é só assinar o Pro.
+        </p>
+      </div>
+    </section>
+
+    <section class="login__form-area">
+      <h1>Criar conta grátis</h1>
+      <p class="login__subtitle">
+        Já tem conta? <a routerLink="/login" [queryParams]="redirect ? { redirect } : null">Entrar</a>.
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form">
+        @if (erro()) { <div class="form__alert" role="alert" aria-live="assertive">{{ erro() }}</div> }
+
+        <div class="form__field">
+          <label for="nome">Nome</label>
+          <input id="nome" type="text" formControlName="nome" autocomplete="name" [attr.aria-invalid]="invalido('nome')" />
+          @if (invalido('nome')) { <p class="form__error" role="alert">Informe seu nome.</p> }
+        </div>
+
+        <div class="form__field">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" formControlName="email" autocomplete="email" [attr.aria-invalid]="invalido('email')" />
+          @if (invalido('email')) { <p class="form__error" role="alert">Digite um e-mail válido.</p> }
+        </div>
+
+        <div class="form__field">
+          <label for="senha">Senha</label>
+          <div class="form__password">
+            <input id="senha" [type]="mostrarSenha() ? 'text' : 'password'" formControlName="senha"
+                   autocomplete="new-password" [attr.aria-invalid]="invalido('senha')" />
+            <button type="button" class="form__password-toggle" (click)="toggleMostrarSenha()" [attr.aria-pressed]="mostrarSenha()">
+              {{ mostrarSenha() ? 'Ocultar' : 'Mostrar' }}<span class="sr-only"> senha</span>
+            </button>
+          </div>
+          @if (invalido('senha')) { <p class="form__error" role="alert">A senha deve ter de 8 a 72 caracteres.</p> }
+        </div>
+
+        <div class="form__field">
+          <label for="confirmar">Confirmar senha</label>
+          <input id="confirmar" [type]="mostrarSenha() ? 'text' : 'password'" formControlName="confirmar"
+                 autocomplete="new-password" [attr.aria-invalid]="form.hasError('senhasDiferentes') && form.controls.confirmar.touched" />
+          @if (form.hasError('senhasDiferentes') && form.controls.confirmar.touched) {
+            <p class="form__error" role="alert">As senhas não conferem.</p>
+          }
+        </div>
+
+        <div class="form__field">
+          <label class="form__checkbox">
+            <input type="checkbox" formControlName="termos" />
+            Li e aceito os <a routerLink="/termos">Termos de Uso</a> e a <a routerLink="/privacidade">Política de Privacidade</a>.
+          </label>
+          @if (invalido('termos')) { <p class="form__error" role="alert">É preciso aceitar os termos para criar a conta.</p> }
+        </div>
+
+        <button type="submit" class="btn btn--primary form__submit" [disabled]="enviando()">
+          {{ enviando() ? 'Criando conta…' : 'Criar conta grátis' }}
+        </button>
+      </form>
+    </section>
+
+  </div>
+</main>

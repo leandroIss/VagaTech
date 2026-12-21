@@ -1,0 +1,27 @@
+<article class="blueprint-card">
+  <div class="blueprint-card__corner blueprint-card__corner--tl"></div>
+  <div class="blueprint-card__corner blueprint-card__corner--tr"></div>
+  <div class="blueprint-card__corner blueprint-card__corner--bl"></div>
+  <div class="blueprint-card__corner blueprint-card__corner--br"></div>
+
+  <div class="card__foto">
+    <img [src]="imagem()" (error)="onImgError($event)" [alt]="'Foto do espaço: ' + espaco().titulo" class="blueprint-card__img" loading="lazy" />
+    <div class="card__selos">
+      @if (espaco().isDestaque) { <span class="selo selo--destaque">Destaque</span> }
+      @if (espaco().seloVerificado) { <span class="selo">Verificado</span> }
+    </div>
+  </div>
+
+  <div class="blueprint-card__body">
+    <span class="blueprint-card__status" [class]="'is-' + espaco().disponibilidade">{{ labelDisponibilidade(espaco()) }}</span>
+    <span class="card__tipo">{{ labelTipo(espaco().tipo) }}</span>
+    <h3><a class="blueprint-card__link" [routerLink]="['/espacos', espaco().id]">{{ espaco().titulo }}</a></h3>
+    <p class="blueprint-card__local">{{ espaco().local }}</p>
+
+    <dl class="blueprint-card__data blueprint-card__data--row">
+      <div><dt>Fluxo</dt><dd>{{ formatarFluxo(espaco().fluxoDiario) }}</dd></div>
+      <div><dt>Área</dt><dd>{{ formatarArea(espaco().areaM2) }}</dd></div>
+      <div><dt>Valor</dt><dd>{{ formatarValorMensal(espaco().valorMensal) }}</dd></div>
+    </dl>
+  </div>
+</article>

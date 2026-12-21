@@ -1,0 +1,109 @@
+<main id="conteudo-principal" class="contato">
+  <div class="container contato__grid">
+
+    <section class="contato__info">
+      <p class="eyebrow">Fale com a VagaTech</p>
+      <h1>Vamos conversar sobre o seu espaço ou o seu negócio.</h1>
+      <p class="contato__lead">
+        Seja para anunciar um ponto ocioso ou para encontrar o espaço certo para o seu negócio,
+        nossa equipe responde em até 1 dia útil.
+      </p>
+
+      <dl class="contato__dados">
+        <div>
+          <dt>E-mail</dt>
+          <dd><a href="mailto:leandrodejesusteixeirajunior&#64;gmail.com">leandrodejesusteixeirajunior&#64;gmail.com</a></dd>
+        </div>
+        <div>
+          <dt>Telefone</dt>
+          <dd><a href="tel:+557133330000">(71) 98667-9524</a></dd>
+        </div>
+        <div>
+          <dt>Endereço</dt>
+          <dd>SENAI CIMATEC, Av. Orlando Gomes, Salvador — BA</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="contato__form-area">
+      <form
+        *ngIf="!enviado()"
+        [formGroup]="form"
+        (ngSubmit)="onSubmit()"
+        novalidate
+        class="form"
+        aria-label="Formulário de contato"
+      >
+        <div class="form__alert" role="alert" aria-live="assertive" *ngIf="erroEnvio()">{{ erroEnvio() }}</div>
+
+        <div class="form__field">
+          <label for="nome">Nome</label>
+          <input
+            id="nome"
+            type="text"
+            formControlName="nome"
+            autocomplete="name"
+            [attr.aria-invalid]="campoInvalido('nome')"
+            aria-describedby="nome-erro"
+          />
+          <p id="nome-erro" class="form__error" role="alert" *ngIf="campoInvalido('nome')">
+            Informe seu nome completo.
+          </p>
+        </div>
+
+        <div class="form__field">
+          <label for="email-contato">E-mail</label>
+          <input
+            id="email-contato"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            [attr.aria-invalid]="campoInvalido('email')"
+            aria-describedby="email-contato-erro"
+          />
+          <p id="email-contato-erro" class="form__error" role="alert" *ngIf="campoInvalido('email')">
+            Digite um e-mail válido.
+          </p>
+        </div>
+
+        <fieldset class="form__field">
+          <legend>Eu sou</legend>
+          <div class="form__radio-group">
+            <label class="form__radio">
+              <input type="radio" formControlName="perfil" value="empreendedor" />
+              Empreendedor buscando espaço
+            </label>
+            <label class="form__radio">
+              <input type="radio" formControlName="perfil" value="proprietario" />
+              Proprietário com espaço ocioso
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="form__field">
+          <label for="mensagem">Mensagem</label>
+          <textarea
+            id="mensagem"
+            rows="5"
+            formControlName="mensagem"
+            [attr.aria-invalid]="campoInvalido('mensagem')"
+            aria-describedby="mensagem-erro"
+          ></textarea>
+          <p id="mensagem-erro" class="form__error" role="alert" *ngIf="campoInvalido('mensagem')">
+            Escreva uma mensagem com pelo menos 10 caracteres.
+          </p>
+        </div>
+
+        <button type="submit" class="btn btn--primary form__submit" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Enviar mensagem' }}
+        </button>
+      </form>
+
+      <div *ngIf="enviado()" class="form__success" role="status" aria-live="polite">
+        <h2>Mensagem enviada.</h2>
+        <p>Recebemos seu contato e vamos responder em até 1 dia útil.</p>
+      </div>
+    </section>
+
+  </div>
+</main>

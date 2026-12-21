@@ -1,0 +1,99 @@
+<main id="conteudo-principal" class="detalhe">
+  <div class="container">
+    <a routerLink="/espacos" class="detalhe__voltar">Voltar para os espaços</a>
+
+    @if (carregando()) {
+      <div class="detalhe__grid" aria-busy="true"><div class="skeleton"></div><div class="skeleton"></div></div>
+    } @else if (naoEncontrado()) {
+      <div class="estado"><p>Esse espaço não está mais disponível ou nunca existiu.</p><a routerLink="/espacos" class="btn btn--ghost btn--sm">Ver outros espaços</a></div>
+    } @else if (erroCarga()) {
+      <div class="estado estado--erro" role="alert"><p>Não conseguimos carregar este espaço. Tente de novo em instantes.</p></div>
+    } @else if (detalhe(); as d) {
+      <div class="detalhe__grid">
+
+        <article class="detalhe__info">
+          <div class="detalhe__foto">
+            <img [src]="imagem()" [alt]="'Foto do espaço: ' + d.espaco.titulo" />
+            <div class="detalhe__selos">
+              @if (d.espaco.isDestaque) { <span class="selo selo--destaque">Destaque</span> }
+              @if (d.espaco.seloVerificado) { <span class="selo">Proprietário verificado</span> }
+            </div>
+          </div>
+
+          <p class="eyebrow">{{ labelTipo(d.espaco.tipo) }}</p>
+          <h1>{{ d.espaco.titulo }}</h1>
+          <p class="detalhe__local">{{ d.espaco.local }}</p>
+
+          <dl class="detalhe__dados">
+            <div><dt>Fluxo diário</dt><dd>{{ formatarFluxo(d.espaco.fluxoDiario) }}</dd></div>
+            <div><dt>Área</dt><dd>{{ formatarArea(d.espaco.areaM2) }}</dd></div>
+            <div><dt>Valor</dt><dd>{{ formatarValorMensal(d.espaco.valorMensal) }}</dd></div>
+            <div><dt>Disponibilidade</dt><dd>{{ labelDisponibilidade(d.espaco) }}</dd></div>
+          </dl>
+
+          <p class="detalhe__prop">Anunciado por <strong>{{ d.proprietarioNome }}</strong></p>
+
+          <section class="detalhe__ocupacao" aria-labelledby="ocup-titulo">
+            <h2 id="ocup-titulo">Períodos já reservados</h2>
+            @if (d.periodosOcupados.length === 0) {
+              <p>Nenhum período reservado. Você pode escolher qualquer data de início.</p>
+            } @else {
+              <ul>
+                @for (p of d.periodosOcupados; track p.inicio) {
+                  <li>{{ formatarData(p.inicio) }} até {{ formatarData(p.fim) }}</li>
+                }
+              </ul>
+            }
+          </section>
+        </article>
+
+        <aside class="detalhe__reserva" aria-labelledby="reserva-titulo">
+          <div class="blueprint-card blueprint-card--panel">
+            <div class="blueprint-card__corner blueprint-card__corner--tl"></div>
+            <div class="blueprint-card__corner blueprint-card__corner--tr"></div>
+            <div class="blueprint-card__corner blueprint-card__corner--bl"></div>
+            <div class="blueprint-card__corner blueprint-card__corner--br"></div>
+
+            @if (reservaFeita(); as r) {
+              <h2 id="reserva-titulo" class="reserva__titulo">Pedido enviado</h2>
+              <p class="reserva__texto">
+                O proprietário vai confirmar a reserva de {{ formatarData(r.dataInicio) }} a {{ formatarData(r.dataFim) }}.
+                Enquanto isso, o período fica reservado para você.
+              </p>
+              <a routerLink="/painel" class="btn btn--accent">Acompanhar no painel</a>
+            } @else {
+              <h2 id="reserva-titulo" class="reserva__titulo">Reservar este espaço</h2>
+
+              <label class="reserva__campo">
+                <span>Início do contrato</span>
+                <input type="date" [min]="hoje" [value]="inicio()" (change)="aoMudarInicio($event)" />
+              </label>
+              <label class="reserva__campo">
+                <span>Duração</span>
+                <select (change)="aoMudarMeses($event)" [value]="meses()">
+                  @for (m of opcoesMeses(); track m) { <option [value]="m">{{ m }} meses</option> }
+                </select>
+              </label>
+
+              <dl class="reserva__resumo">
+                <div><dt>Período</dt><dd>{{ formatarData(inicio()) }} a {{ formatarData(fim()) }}</dd></div>
+                <div><dt>Total do contrato</dt><dd class="reserva__total">{{ formatarMoeda(total()) }}</dd></div>
+              </dl>
+
+              @if (dataInvalida()) { <p class="reserva__aviso" role="alert">Escolha uma data de início a partir de hoje.</p> }
+              @else if (conflito()) { <p class="reserva__aviso" role="alert">Esse período se sobrepõe a uma reserva existente. Escolha outra data de início.</p> }
+              @if (erroReserva()) { <p class="reserva__aviso" role="alert">{{ erroReserva() }}</p> }
+
+              <button type="button" class="btn btn--accent reserva__cta" (click)="reservar()"
+                      [disabled]="reservando() || dataInvalida() || conflito()">
+                {{ reservando() ? 'Enviando…' : auth.isAuthenticated() ? 'Solicitar reserva' : 'Entrar para reservar' }}
+              </button>
+              <p class="reserva__nota">Sem cobrança agora: o proprietário confirma o pedido antes de fechar o contrato.</p>
+            }
+          </div>
+        </aside>
+
+      </div>
+    }
+  </div>
+</main>

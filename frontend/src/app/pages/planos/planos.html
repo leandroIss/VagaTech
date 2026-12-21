@@ -1,0 +1,82 @@
+<main id="conteudo-principal" class="planos">
+  <div class="container">
+    <header class="planos__head">
+      <p class="eyebrow">Planos</p>
+      <h1>Comece grátis. Cresça quando fizer sentido.</h1>
+      <p class="planos__lead">Anuncie seu primeiro espaço sem custo. Quando precisar de mais espaços e de mais visibilidade, o Pro paga menos taxa por reserva.</p>
+
+      <div class="planos__periodo" role="group" aria-label="Periodicidade de cobrança">
+        <button type="button" class="chip" [class.is-active]="periodo() === 'Mensal'" (click)="periodo.set('Mensal')">Mensal</button>
+        <button type="button" class="chip" [class.is-active]="periodo() === 'Anual'" (click)="periodo.set('Anual')">
+          Anual @if (dados(); as d) { <span class="planos__desconto">-{{ d.descontoAnualPercentual }}%</span> }
+        </button>
+      </div>
+    </header>
+
+    @if (mensagem(); as m) {
+      <p class="alerta" [class.alerta--ok]="m.tipo === 'ok'" [attr.role]="m.tipo === 'ok' ? 'status' : 'alert'">
+        {{ m.texto }} @if (m.tipo === 'ok') { <a routerLink="/painel/anunciar">Anunciar um espaço</a> }
+      </p>
+    }
+
+    @if (carregando()) {
+      <div class="planos__grid" aria-busy="true"><div class="skeleton"></div><div class="skeleton"></div></div>
+    } @else if (erro()) {
+      <div class="estado estado--erro" role="alert">
+        <p>Não conseguimos carregar os planos agora.</p>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="carregar()">Tentar de novo</button>
+      </div>
+    } @else if (dados(); as d) {
+      <div class="planos__grid">
+        @for (p of d.planos; track p.codigo) {
+          <section class="plano" [class.plano--pro]="p.maisPopular" [attr.aria-labelledby]="'plano-' + p.codigo">
+            @if (p.maisPopular) { <span class="selo selo--destaque plano__selo">Mais popular</span> }
+            <h2 id="plano-{{ p.codigo }}">{{ p.nome }}</h2>
+            <p class="plano__preco">
+              {{ p.precoMensal === 0 ? 'R$ 0' : formatarMoeda(precoMensal(p)) }}<span>/mês</span>
+            </p>
+            @if (p.codigo === 'Pro' && periodo() === 'Anual') {
+              <p class="plano__nota">Cobrado {{ formatarMoeda(p.precoAnualTotal) }} por ano</p>
+            } @else if (p.codigo === 'Free') {
+              <p class="plano__nota">Sem cartão de crédito</p>
+            } @else { <p class="plano__nota">Cancele quando quiser</p> }
+
+            <ul class="plano__lista">
+              @for (b of beneficios(p); track b) { <li>{{ b }}</li> }
+            </ul>
+
+            @if (p.codigo === 'Free') {
+              <a [routerLink]="auth.isAuthenticated() ? '/painel/anunciar' : '/registro'" class="btn btn--ghost">
+                {{ auth.isAuthenticated() ? 'Anunciar um espaço' : 'Começar grátis' }}
+              </a>
+            } @else if (auth.usuario()?.plano === 'Pro') {
+              <p class="plano__atual" role="status">
+                Seu plano atual
+                @if (auth.usuario()?.planoExpiraEm) { , renovação em {{ formatarData(auth.usuario()?.planoExpiraEm) }} }
+              </p>
+            } @else {
+              <button type="button" class="btn btn--accent" (click)="assinar()" [disabled]="processando()">
+                {{ processando() ? 'Processando…' : auth.isAuthenticated() ? 'Assinar o Pro' : 'Criar conta e assinar' }}
+              </button>
+            }
+          </section>
+        }
+      </div>
+
+      <section class="avulso" aria-labelledby="avulso-titulo">
+        <h2 id="avulso-titulo">Destaque avulso para o plano gratuito</h2>
+        <p>
+          Quer o seu espaço no topo da lista e no carrossel da Home sem assinar? Compre um destaque por período,
+          a partir de {{ formatarMoeda(menorAvulso()) }}.
+        </p>
+        <ul class="avulso__lista">
+          @for (a of precosAvulso(); track a.dias) {
+            <li><strong>{{ a.dias }} dias</strong> {{ formatarMoeda(a.valor) }}</li>
+          }
+        </ul>
+      </section>
+
+      <p class="planos__aviso">Este é um ambiente de demonstração: o pagamento é simulado e nenhuma cobrança real é feita.</p>
+    }
+  </div>
+</main>

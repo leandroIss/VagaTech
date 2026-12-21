@@ -1,0 +1,141 @@
+.contato {
+  padding: var(--space-6) 0 var(--space-7);
+}
+
+.contato__grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: var(--space-6);
+}
+
+.contato__info h1 {
+  font-size: 1.9rem;
+  max-width: 18ch;
+}
+
+.contato__lead {
+  color: var(--color-slate);
+  max-width: 40ch;
+}
+
+.contato__dados {
+  margin-top: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.contato__dados dt {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-slate-light);
+}
+
+.contato__dados dd {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.contato__dados a {
+  color: var(--color-ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 480px;
+}
+
+.form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.form__field label,
+.form__field legend {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-slate);
+  padding: 0;
+}
+
+.form__field input,
+.form__field textarea {
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  font-size: 1rem;
+  font-family: var(--font-body);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  resize: vertical;
+}
+
+.form__field input[aria-invalid='true'],
+.form__field textarea[aria-invalid='true'] {
+  border-color: var(--color-brick);
+}
+
+.form__radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.form__radio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-body);
+  text-transform: none;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+  letter-spacing: normal;
+}
+
+.form__error {
+  color: var(--color-brick);
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+.form__submit {
+  border: none;
+  margin-top: var(--space-2);
+}
+
+.form__submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.form__success {
+  background: rgba(47, 143, 91, 0.1);
+  border: 1px solid var(--color-traffic);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+  max-width: 480px;
+}
+
+.form__success h2 {
+  color: var(--color-traffic);
+  font-size: 1.3rem;
+}
+
+@media (max-width: 900px) {
+  .contato__grid {
+    grid-template-columns: 1fr;
+  }
+}

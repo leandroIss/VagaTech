@@ -1,0 +1,177 @@
+<main id="conteudo-principal">
+
+  <!-- HERO: a promessa e o simulador de renda, o dado que a plataforma vende -->
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">Marketplace de espaços comerciais</p>
+        <h1>Seu espaço parado pode estar rendendo.</h1>
+        <p class="hero__lead">
+          Anuncie corredores, halls e salas ociosas de graça e receba pedidos de reserva de
+          empreendedores. Quem procura espaço compara fluxo de pessoas, metragem e disponibilidade
+          antes de qualquer visita.
+        </p>
+        <div class="hero__actions">
+          <a routerLink="/registro" class="btn btn--primary">Anunciar meu espaço grátis</a>
+          <a routerLink="/espacos" class="btn btn--ghost">Ver espaços disponíveis</a>
+        </div>
+        <p class="hero__nota">Plano gratuito sem cartão de crédito. Você só paga taxa quando fecha uma reserva.</p>
+      </div>
+
+      <div class="hero__panel">
+        <div class="blueprint-card blueprint-card--hero">
+          <div class="blueprint-card__corner blueprint-card__corner--tl"></div>
+          <div class="blueprint-card__corner blueprint-card__corner--tr"></div>
+          <div class="blueprint-card__corner blueprint-card__corner--bl"></div>
+          <div class="blueprint-card__corner blueprint-card__corner--br"></div>
+          <span class="blueprint-card__tag">QUANTO MEU ESPAÇO PODE RENDER?</span>
+
+          <form class="sim" (submit)="$event.preventDefault()">
+            <label class="sim__campo">
+              <span>Área (m²)</span>
+              <input type="number" min="1" max="10000" [value]="area()" (input)="definirArea($event)" inputmode="decimal" />
+            </label>
+            <label class="sim__campo">
+              <span>Pessoas por dia</span>
+              <input type="number" min="0" max="1000000" step="10" [value]="fluxo()" (input)="definirFluxo($event)" inputmode="numeric" />
+            </label>
+          </form>
+
+          <p class="sim__valor" aria-live="polite">{{ formatarValorMensal(valor()) }}</p>
+          <p class="sim__legenda">
+            Valor mensal sugerido: R$ 75 por m² mais R$ 0,90 por pessoa/dia. Você ajusta ao anunciar.
+          </p>
+          <a routerLink="/registro" class="btn btn--accent sim__cta">Anunciar com esse valor</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROVA SOCIAL: só aparece com números reais vindos da API -->
+  @if (stats(); as s) {
+    @if (s.espacosAtivos > 0) {
+      <section class="numeros" aria-label="A VagaTech em números">
+        <dl class="container numeros__grid">
+          <div><dd>{{ s.espacosAtivos.toLocaleString('pt-BR') }}</dd><dt>espaços anunciados</dt></div>
+          <div><dd>{{ s.cidades.toLocaleString('pt-BR') }}</dd><dt>{{ s.cidades === 1 ? 'cidade' : 'cidades' }}</dt></div>
+          <div><dd>{{ s.fluxoTotalDiario.toLocaleString('pt-BR') }}</dd><dt>pessoas passam por dia por esses espaços</dt></div>
+          <div><dd>{{ s.reservasConfirmadas.toLocaleString('pt-BR') }}</dd><dt>reservas confirmadas</dt></div>
+        </dl>
+      </section>
+    }
+  }
+
+  <!-- DOIS CAMINHOS -->
+  <section class="caminhos">
+    <div class="container caminhos__grid">
+      <div class="caminho">
+        <h2>Quero alugar um espaço</h2>
+        <p>Filtre por cidade, tipo e valor. Veja o fluxo de pessoas e quando o espaço fica livre antes de pedir a reserva.</p>
+        <a routerLink="/espacos" class="btn btn--ghost">Buscar espaços</a>
+      </div>
+      <div class="caminho caminho--destaque">
+        <h2>Tenho um espaço parado</h2>
+        <p>Cadastre em minutos. No plano gratuito você anuncia 1 espaço. No Pro, quantos quiser, com selo de verificado.</p>
+        <a routerLink="/registro" class="btn btn--accent">Criar conta e anunciar</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALERIA -->
+  @if (slides().length > 0) {
+    <section class="galeria">
+      <div class="container">
+        <h2>Conheça os espaços por dentro</h2>
+        <app-carrossel [slides]="slides()"></app-carrossel>
+      </div>
+    </section>
+  }
+
+  <!-- COMO FUNCIONA -->
+  <section class="steps">
+    <div class="container">
+      <h2>Como funciona</h2>
+      <ol class="steps__list">
+        <li>
+          <span class="steps__index">01</span>
+          <h3>Busque por local ou perfil de negócio</h3>
+          <p>Filtre por tipo de espaço, cidade e faixa de valor de aluguel.</p>
+        </li>
+        <li>
+          <span class="steps__index">02</span>
+          <h3>Compare os dados de cada ponto</h3>
+          <p>Fluxo estimado de pessoas, metragem e a data em que o contrato atual termina.</p>
+        </li>
+        <li>
+          <span class="steps__index">03</span>
+          <h3>Reserve por 2 a 4 meses</h3>
+          <p>Escolha a data de início e o prazo. O proprietário confirma e o período fica reservado só para você.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ESPAÇOS EM DESTAQUE -->
+  <section class="destaques">
+    <div class="container">
+      <div class="destaques__head">
+        <h2>Espaços em destaque</h2>
+        <a routerLink="/espacos" class="destaques__ver-todos">Ver todos os espaços</a>
+      </div>
+
+      @if (carregando()) {
+        <ul class="destaques__grid" aria-busy="true" aria-label="Carregando espaços">
+          @for (n of [1, 2, 3]; track n) { <li class="skeleton"></li> }
+        </ul>
+      } @else if (erro()) {
+        <div class="estado estado--erro" role="alert">
+          <p>Não conseguimos carregar os espaços agora. A API pode estar acordando, tente de novo em instantes.</p>
+          <button type="button" class="btn btn--ghost btn--sm" (click)="recarregar()">Tentar de novo</button>
+        </div>
+      } @else if (destaques().length === 0) {
+        <div class="estado">
+          <p>Nenhum espaço em destaque no momento.</p>
+          <a routerLink="/espacos" class="btn btn--ghost btn--sm">Ver todos os espaços</a>
+        </div>
+      } @else {
+        <ul class="destaques__grid">
+          @for (e of destaques().slice(0, 3); track e.id) {
+            <li><app-espaco-card [espaco]="e" /></li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+
+  <!-- PLANOS (dados vindos da API) -->
+  @if (free(); as f) {
+    @if (pro(); as p) {
+      <section class="planos-teaser">
+        <div class="container planos-teaser__grid">
+          <div>
+            <h2>Comece grátis. Assine o Pro quando quiser crescer.</h2>
+            <p>
+              No plano gratuito a taxa é de {{ f.taxaPercentual }}% sobre cada reserva fechada. No Pro, é de
+              {{ p.taxaPercentual }}%, com espaços ilimitados, destaques incluídos e selo de verificado.
+            </p>
+            <a routerLink="/planos" class="btn btn--ghost">Comparar planos</a>
+          </div>
+          <div class="planos-teaser__preco">
+            <p class="planos-teaser__nome">Plano Pro</p>
+            <p class="planos-teaser__valor">{{ formatarMoeda(p.precoMensal) }}<span>/mês</span></p>
+          </div>
+        </div>
+      </section>
+    }
+  }
+
+  <!-- CTA FINAL -->
+  <section class="cta-final">
+    <div class="container cta-final__inner">
+      <h2>Tem um espaço parado? Ele pode estar rendendo.</h2>
+      <p>Crie sua conta grátis, anuncie em minutos e comece a receber pedidos de reserva.</p>
+      <a routerLink="/registro" class="btn btn--primary">Anunciar meu espaço grátis</a>
+    </div>
+  </section>
+
+</main>

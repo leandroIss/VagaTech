@@ -1,0 +1,112 @@
+<main id="conteudo-principal" class="anunciar">
+  <div class="container anunciar__grid">
+
+    <section class="anunciar__form-area">
+      <p class="eyebrow">Anunciar espaço</p>
+      <h1>Cadastre o seu ponto ocioso</h1>
+      <p class="anunciar__subtitle">
+        Preencha os dados do espaço. O valor do aluguel é sugerido com base na área e no fluxo diário de pessoas,
+        e você pode ajustar antes de publicar.
+      </p>
+
+      @if (erro(); as e) {
+        @if (e.codigo === 'LIMITE_PLANO_FREE') {
+          <div class="alerta" role="alert">
+            <strong>Você atingiu o limite do plano gratuito.</strong> {{ e.mensagem }}
+            <a routerLink="/planos">Conhecer o plano Pro</a>
+          </div>
+        } @else {
+          <div class="alerta" role="alert">{{ e.mensagem }}</div>
+        }
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form">
+        <div class="form__field">
+          <label for="titulo">Título do anúncio</label>
+          <input id="titulo" type="text" formControlName="titulo" placeholder="Ex.: Corredor de acesso, Torre B" [attr.aria-invalid]="campoInvalido('titulo')" />
+          @if (campoInvalido('titulo')) { <p class="form__error" role="alert">Informe um título com pelo menos 4 caracteres.</p> }
+        </div>
+
+        <div class="form__field">
+          <label for="local">Localização (endereço ou ponto de referência)</label>
+          <input id="local" type="text" formControlName="local" placeholder="Ex.: Edifício Aliança, Pituba" [attr.aria-invalid]="campoInvalido('local')" />
+          @if (campoInvalido('local')) { <p class="form__error" role="alert">Informe a localização do espaço.</p> }
+        </div>
+
+        <div class="form__row-fields">
+          <div class="form__field">
+            <label for="cidade">Cidade</label>
+            <input id="cidade" type="text" formControlName="cidade" autocomplete="address-level2" [attr.aria-invalid]="campoInvalido('cidade')" />
+            @if (campoInvalido('cidade')) { <p class="form__error" role="alert">Informe a cidade.</p> }
+          </div>
+          <div class="form__field">
+            <label for="uf">UF</label>
+            <input id="uf" type="text" formControlName="uf" maxlength="2" placeholder="BA" [attr.aria-invalid]="campoInvalido('uf')" />
+            @if (campoInvalido('uf')) { <p class="form__error" role="alert">Use a sigla com 2 letras.</p> }
+          </div>
+        </div>
+
+        <div class="form__field">
+          <label for="tipo">Tipo de espaço</label>
+          <select id="tipo" formControlName="tipo">
+            @for (t of tipos; track t[0]) { <option [value]="t[0]">{{ t[1] }}</option> }
+          </select>
+        </div>
+
+        <div class="form__row-fields">
+          <div class="form__field">
+            <label for="areaM2">Área (m²)</label>
+            <input id="areaM2" type="number" min="1" formControlName="areaM2" [attr.aria-invalid]="campoInvalido('areaM2')" />
+            @if (campoInvalido('areaM2')) { <p class="form__error" role="alert">Informe uma área entre 1 e 10.000 m².</p> }
+          </div>
+          <div class="form__field">
+            <label for="fluxoDiario">Fluxo estimado (pessoas/dia)</label>
+            <input id="fluxoDiario" type="number" min="0" formControlName="fluxoDiario" [attr.aria-invalid]="campoInvalido('fluxoDiario')" />
+            @if (campoInvalido('fluxoDiario')) { <p class="form__error" role="alert">Informe o fluxo diário estimado.</p> }
+          </div>
+        </div>
+
+        <div class="form__field">
+          <label for="imagemUrl">Link da foto (opcional, começando com https://)</label>
+          <input id="imagemUrl" type="url" formControlName="imagemUrl" placeholder="https://" [attr.aria-invalid]="campoInvalido('imagemUrl')" />
+          @if (campoInvalido('imagemUrl')) { <p class="form__error" role="alert">O link precisa começar com https://.</p> }
+        </div>
+
+        <div class="form__field">
+          <label for="valorMensal">Valor mensal do aluguel (R$)</label>
+          <input id="valorMensal" type="number" min="1" formControlName="valorMensal" (input)="aoEditarValor()" [attr.aria-invalid]="campoInvalido('valorMensal')" />
+          @if (valorSugerido() !== null) {
+            <button type="button" class="anunciar__usar-sugestao" (click)="usarSugestao()">
+              Usar valor sugerido: {{ formatarValorMensal(valorSugerido()!) }}
+            </button>
+          }
+          @if (campoInvalido('valorMensal')) { <p class="form__error" role="alert">Informe um valor maior que zero.</p> }
+        </div>
+
+        <button type="submit" class="btn btn--primary form__submit" [disabled]="enviando()">
+          {{ enviando() ? 'Publicando…' : 'Publicar anúncio' }}
+        </button>
+      </form>
+    </section>
+
+    <aside class="anunciar__painel" aria-label="Valor sugerido">
+      <div class="blueprint-card blueprint-card--panel">
+        <div class="blueprint-card__corner blueprint-card__corner--tl"></div>
+        <div class="blueprint-card__corner blueprint-card__corner--tr"></div>
+        <div class="blueprint-card__corner blueprint-card__corner--bl"></div>
+        <div class="blueprint-card__corner blueprint-card__corner--br"></div>
+        <span class="blueprint-card__tag">VALOR SUGERIDO</span>
+        <p class="anunciar__valor" aria-live="polite">{{ valorSugerido() !== null ? formatarValorMensal(valorSugerido()!) : 'Calculando…' }}</p>
+        <p class="anunciar__valor-desc">Calculado pelo servidor a partir da área e do fluxo de pessoas.</p>
+        <dl class="anunciar__formula">
+          <div><dt>Área</dt><dd>R$ 75 por m²</dd></div>
+          <div><dt>Fluxo</dt><dd>R$ 0,90 por pessoa/dia</dd></div>
+        </dl>
+        <p class="anunciar__explicacao">
+          No plano gratuito você anuncia 1 espaço. Para anunciar mais, conheça o <a routerLink="/planos">plano Pro</a>.
+        </p>
+      </div>
+    </aside>
+
+  </div>
+</main>

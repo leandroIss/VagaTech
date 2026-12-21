@@ -1,0 +1,55 @@
+<div
+  class="carrossel"
+  *ngIf="slides.length > 0"
+  role="region"
+  aria-roledescription="carrossel"
+  aria-label="Galeria de espaços em destaque"
+>
+  <div class="carrossel__viewport">
+    <div class="carrossel__trilho" [style.transform]="'translateX(-' + (indiceAtual() * 100) + '%)'">
+      <figure
+        class="carrossel__slide"
+        *ngFor="let slide of slides; let i = index"
+        [attr.aria-hidden]="i !== indiceAtual()"
+      >
+        <img [src]="slide.src" [alt]="slide.alt" (error)="onImgError($event)" loading="lazy" />
+        <figcaption *ngIf="slide.titulo" class="carrossel__legenda">
+          <strong>{{ slide.titulo }}</strong>
+          <span *ngIf="slide.legenda">{{ slide.legenda }}</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <button
+      type="button"
+      class="carrossel__seta carrossel__seta--anterior"
+      (click)="anteriorManual()"
+      aria-label="Slide anterior"
+      *ngIf="slides.length > 1"
+    >
+      ‹
+    </button>
+    <button
+      type="button"
+      class="carrossel__seta carrossel__seta--proximo"
+      (click)="proximoManual()"
+      aria-label="Próximo slide"
+      *ngIf="slides.length > 1"
+    >
+      ›
+    </button>
+  </div>
+
+  <div class="carrossel__pontos" role="tablist" aria-label="Selecionar slide" *ngIf="slides.length > 1">
+    <button
+      type="button"
+      *ngFor="let slide of slides; let i = index"
+      class="carrossel__ponto"
+      [class.is-ativo]="i === indiceAtual()"
+      (click)="irPara(i)"
+      role="tab"
+      [attr.aria-selected]="i === indiceAtual()"
+      [attr.aria-label]="'Ir para slide ' + (i + 1)"
+    ></button>
+  </div>
+</div>

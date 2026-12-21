@@ -1,0 +1,42 @@
+.painel { padding: var(--space-5) 0 var(--space-7); }
+.painel__head { display: flex; align-items: end; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; margin-bottom: var(--space-5); }
+.painel__head h1 { margin: 0; }
+
+.painel__metricas { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); margin: 0 0 var(--space-4); }
+.metrica { border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-4); display: flex; flex-direction: column-reverse; gap: var(--space-1); }
+.metrica dt { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.05em; color: var(--color-slate); order: 2; }
+.metrica dd { margin: 0; font-family: var(--font-mono); font-size: 1.5rem; order: 1; }
+.metrica small { order: 3; color: var(--color-slate); font-size: 0.8rem; }
+.metrica--destaque { background: var(--color-ink); border-color: var(--color-ink); }
+.metrica--destaque dd { color: var(--color-accent); }
+.metrica--destaque dt, .metrica--destaque small { color: var(--color-slate-light); }
+
+.plano-card { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-4); }
+.plano-card--pro { border-color: var(--color-accent); background: var(--color-paper-dim); }
+.plano-card__nome { margin: 0; font-family: var(--font-mono); font-size: 0.85rem; }
+.plano-card p { margin: var(--space-1) 0 0; color: var(--color-slate); font-size: 0.92rem; }
+.plano-card__barra { height: 6px; background: var(--color-border-light); border-radius: 3px; margin-top: var(--space-2); max-width: 260px; overflow: hidden; }
+.plano-card__barra span { display: block; height: 100%; background: var(--color-accent); }
+
+.painel__secao { margin-top: var(--space-6); }
+.painel__secao h2 { font-size: 1.25rem; display: flex; align-items: center; gap: var(--space-2); }
+.linhas { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.linha { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-4); }
+.linha__titulo { margin: 0; font-weight: 600; display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.linha__titulo a { color: inherit; }
+.linha__meta { margin: var(--space-1) 0 0; font-size: 0.88rem; color: var(--color-slate); }
+.linha__acoes { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.linha__acoes--col { flex-direction: column; align-items: stretch; }
+.destacar { display: flex; gap: var(--space-2); }
+.destacar select { border: 1.5px solid var(--color-border); border-radius: var(--radius); padding: 0 var(--space-2); font: inherit; background: var(--color-paper); }
+
+.status { font-family: var(--font-mono); font-size: 0.72rem; padding: 3px 10px; border-radius: 999px; background: var(--color-paper-dim); border: 1px solid var(--color-border); white-space: nowrap; }
+.status--Pendente { border-color: var(--color-accent); }
+.status--Confirmada { background: rgba(47, 143, 91, 0.12); border-color: rgba(47, 143, 91, 0.5); }
+.status--Recusada, .status--Cancelada { color: var(--color-slate); }
+
+@media (max-width: 900px) {
+  .painel__metricas { grid-template-columns: 1fr 1fr; }
+  .linha, .plano-card { flex-direction: column; align-items: stretch; }
+  .linha__acoes { justify-content: flex-start; }
+}

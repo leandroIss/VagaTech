@@ -1,0 +1,74 @@
+<main id="conteudo-principal" class="catalogo">
+  <div class="container">
+    <header class="catalogo__head">
+      <p class="eyebrow">Marketplace de espaços comerciais</p>
+      <h1>Todos os espaços disponíveis</h1>
+      <p class="catalogo__lead">Compare fluxo diário de pessoas, metragem e valor de cada ponto antes de reservar.</p>
+
+      <form class="catalogo__filtros" (submit)="$event.preventDefault()" role="search" aria-label="Filtrar espaços">
+        <label class="campo campo--busca">
+          <span>Buscar</span>
+          <input type="search" [value]="busca()" (input)="aoDigitarBusca($event)" placeholder="Título, bairro ou cidade" />
+        </label>
+        <label class="campo">
+          <span>Tipo</span>
+          <select (change)="aoMudarTipo($event)" [value]="tipo()">
+            <option value="">Todos os tipos</option>
+            @for (t of tipos; track t[0]) { <option [value]="t[0]">{{ t[1] }}</option> }
+          </select>
+        </label>
+        <label class="campo">
+          <span>Valor máximo</span>
+          <select (change)="aoMudarValor($event)">
+            <option value="">Qualquer valor</option>
+            <option value="1500">Até R$ 1.500</option>
+            <option value="2500">Até R$ 2.500</option>
+            <option value="4000">Até R$ 4.000</option>
+          </select>
+        </label>
+      </form>
+
+      <div class="catalogo__chips" role="group" aria-label="Filtrar por disponibilidade">
+        <button type="button" class="chip" [class.is-active]="disponibilidade() === 'todos'" (click)="definirDisponibilidade('todos')">Todos</button>
+        <button type="button" class="chip" [class.is-active]="disponibilidade() === 'disponivel'" (click)="definirDisponibilidade('disponivel')">Disponíveis</button>
+        <button type="button" class="chip" [class.is-active]="disponibilidade() === 'poucos-dias'" (click)="definirDisponibilidade('poucos-dias')">Vagando em breve</button>
+        <button type="button" class="chip" [class.is-active]="disponibilidade() === 'ocupado'" (click)="definirDisponibilidade('ocupado')">Ocupados</button>
+      </div>
+    </header>
+
+    @if (carregando() && itens().length === 0) {
+      <ul class="destaques__grid catalogo__grid" aria-busy="true" aria-label="Carregando espaços">
+        @for (n of [1, 2, 3]; track n) { <li class="skeleton"></li> }
+      </ul>
+    } @else if (erro() && itens().length === 0) {
+      <div class="estado estado--erro" role="alert">
+        <p>Não conseguimos carregar os espaços. Se a API estava inativa, ela leva alguns segundos para acordar.</p>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="carregar(true)">Tentar de novo</button>
+      </div>
+    } @else if (visiveis().length === 0) {
+      <div class="estado">
+        <p>Nenhum espaço encontrado com esses filtros.</p>
+        @if (temFiltro()) { <button type="button" class="btn btn--ghost btn--sm" (click)="limpar()">Limpar filtros</button> }
+      </div>
+    } @else {
+      <p class="catalogo__contagem" aria-live="polite">{{ total() }} {{ total() === 1 ? 'espaço encontrado' : 'espaços encontrados' }}</p>
+      <ul class="destaques__grid catalogo__grid">
+        @for (e of visiveis(); track e.id) {
+          <li><app-espaco-card [espaco]="e" /></li>
+        }
+      </ul>
+      @if (temMais()) {
+        <div class="catalogo__mais">
+          <button type="button" class="btn btn--ghost" (click)="carregarMais()" [disabled]="carregando()">
+            {{ carregando() ? 'Carregando…' : 'Carregar mais espaços' }}
+          </button>
+        </div>
+      }
+    }
+
+    <div class="catalogo__cta">
+      <p>Tem um espaço parado que também poderia estar nessa lista?</p>
+      <a routerLink="/painel/anunciar" class="btn btn--primary">Anunciar meu espaço</a>
+    </div>
+  </div>
+</main>

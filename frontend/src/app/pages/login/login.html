@@ -1,0 +1,68 @@
+<main id="conteudo-principal" class="login">
+  <div class="container login__grid">
+
+    <section class="login__panel" aria-hidden="true">
+      <div class="blueprint-card blueprint-card--panel">
+        <div class="blueprint-card__corner blueprint-card__corner--tl"></div>
+        <div class="blueprint-card__corner blueprint-card__corner--tr"></div>
+        <div class="blueprint-card__corner blueprint-card__corner--bl"></div>
+        <div class="blueprint-card__corner blueprint-card__corner--br"></div>
+        <p class="eyebrow">Acesso VagaTech</p>
+        <h2>Seus espaços, suas reservas e seu faturamento em um só lugar.</h2>
+        <p class="login__panel-desc">
+          Acompanhe os pedidos de reserva, confirme contratos e veja quanto cada espaço está rendendo.
+        </p>
+      </div>
+    </section>
+
+    <section class="login__form-area">
+      <h1>Entrar na sua conta</h1>
+      <p class="login__subtitle">
+        Ainda não tem conta?
+        <a routerLink="/registro" [queryParams]="redirect ? { redirect } : null">Crie a sua grátis</a>.
+      </p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate class="form">
+        @if (sessaoExpirada && !erroLogin()) {
+          <div class="form__alert" role="status">Sua sessão expirou. Entre novamente para continuar.</div>
+        }
+        @if (erroLogin()) {
+          <div class="form__alert" role="alert" aria-live="assertive">{{ erroLogin() }}</div>
+        }
+
+        <div class="form__field">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" formControlName="email" autocomplete="email"
+                 [attr.aria-invalid]="emailInvalido" aria-describedby="email-erro" />
+          @if (emailInvalido) {
+            <p id="email-erro" class="form__error" role="alert">
+              {{ form.controls.email.errors?.['required'] ? 'Informe seu e-mail.' : 'Digite um e-mail válido.' }}
+            </p>
+          }
+        </div>
+
+        <div class="form__field">
+          <label for="senha">Senha</label>
+          <div class="form__password">
+            <input id="senha" [type]="mostrarSenha() ? 'text' : 'password'" formControlName="senha"
+                   autocomplete="current-password" [attr.aria-invalid]="senhaInvalida" aria-describedby="senha-erro" />
+            <button type="button" class="form__password-toggle" (click)="toggleMostrarSenha()" [attr.aria-pressed]="mostrarSenha()">
+              {{ mostrarSenha() ? 'Ocultar' : 'Mostrar' }}<span class="sr-only"> senha</span>
+            </button>
+          </div>
+          @if (senhaInvalida) { <p id="senha-erro" class="form__error" role="alert">Informe sua senha.</p> }
+        </div>
+
+        <p class="form__termos">
+          Ao entrar, você concorda com os <a routerLink="/termos">Termos de Uso</a> e a
+          <a routerLink="/privacidade">Política de Privacidade</a>.
+        </p>
+
+        <button type="submit" class="btn btn--primary form__submit" [disabled]="enviando()">
+          {{ enviando() ? 'Entrando…' : 'Entrar' }}
+        </button>
+      </form>
+    </section>
+
+  </div>
+</main>

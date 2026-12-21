@@ -1,0 +1,85 @@
+/* ---------- HERO ---------- */
+.hero {
+  padding: var(--space-7) 0 var(--space-6);
+  background:
+    linear-gradient(var(--color-border-light) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-border-light) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.hero__grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: var(--space-6); align-items: center; }
+.hero__copy h1 { font-size: clamp(2rem, 4vw, 3.1rem); max-width: 16ch; }
+.hero__lead { color: var(--color-slate); max-width: 50ch; font-size: 1.05rem; }
+.hero__actions { display: flex; gap: var(--space-3); margin-top: var(--space-4); flex-wrap: wrap; }
+.hero__nota { margin: var(--space-3) 0 0; font-size: 0.85rem; color: var(--color-slate); }
+
+/* Simulador (cartão azul do hero) */
+.blueprint-card--hero { justify-content: flex-start; padding-top: var(--space-6); }
+.sim { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-4); }
+.sim__campo { display: flex; flex-direction: column; gap: var(--space-1); }
+.sim__campo span { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.06em; color: var(--color-slate-light); }
+.sim__campo input {
+  background: transparent;
+  border: 1.5px solid rgba(242, 244, 239, 0.3);
+  border-radius: var(--radius);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  padding: var(--space-2) var(--space-3);
+  width: 100%;
+}
+.sim__valor { font-family: var(--font-mono); font-size: clamp(1.6rem, 3vw, 2.2rem); color: var(--color-accent); margin: 0; }
+.sim__legenda { font-size: 0.82rem; color: var(--color-slate-light); margin: var(--space-1) 0 var(--space-4); }
+.sim__cta { align-self: flex-start; }
+
+/* ---------- NÚMEROS ---------- */
+.numeros { background: var(--color-paper-dim); border-block: 1px solid var(--color-border-light); }
+.numeros__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-block: 0; padding-block: var(--space-5); }
+.numeros__grid div { display: flex; flex-direction: column-reverse; }
+.numeros__grid dd { margin: 0; font-family: var(--font-mono); font-size: 1.8rem; color: var(--color-ink); }
+.numeros__grid dt { font-size: 0.85rem; color: var(--color-slate); max-width: 22ch; }
+
+/* ---------- DOIS CAMINHOS ---------- */
+.caminhos { padding: var(--space-6) 0 0; }
+.caminhos__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.caminho { border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-5); }
+.caminho h2 { font-size: 1.35rem; }
+.caminho p { color: var(--color-slate); max-width: 44ch; }
+.caminho--destaque { background: var(--color-ink); border-color: var(--color-ink); }
+.caminho--destaque h2 { color: var(--color-paper); }
+.caminho--destaque p { color: var(--color-slate-light); }
+
+/* ---------- GALERIA, PASSOS, DESTAQUES ---------- */
+.galeria, .steps { padding: var(--space-6) 0; }
+.galeria h2 { margin-bottom: var(--space-4); }
+.steps__list { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+.steps__index {
+  display: block; font-family: var(--font-mono); color: var(--color-accent-ink); background: var(--color-accent);
+  width: fit-content; padding: 2px 8px; border-radius: var(--radius); font-size: 0.8rem; margin-bottom: var(--space-3);
+}
+.steps__list h3 { font-size: 1.1rem; }
+.steps__list p { color: var(--color-slate); font-size: 0.95rem; }
+
+.destaques { padding: var(--space-6) 0; background: var(--color-paper-dim); }
+.destaques__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-5); }
+.destaques__ver-todos { font-family: var(--font-mono); font-size: 0.85rem; text-decoration: none; color: var(--color-ink); border-bottom: 2px solid var(--color-accent); }
+
+/* ---------- PLANOS ---------- */
+.planos-teaser { padding: var(--space-6) 0 0; }
+.planos-teaser__grid { display: grid; grid-template-columns: 1.4fr 0.6fr; gap: var(--space-5); align-items: center; }
+.planos-teaser__preco { border: 1.5px solid var(--color-accent); border-radius: var(--radius); padding: var(--space-4); text-align: center; }
+.planos-teaser__nome { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; color: var(--color-slate); }
+.planos-teaser__valor { margin: 0; font-family: var(--font-mono); font-size: 2rem; }
+.planos-teaser__valor span { font-size: 0.9rem; color: var(--color-slate); }
+
+/* ---------- CTA FINAL ---------- */
+.cta-final { padding: var(--space-6) 0 var(--space-7); }
+.cta-final__inner { background: var(--color-ink); color: var(--color-paper); border-radius: var(--radius); padding: var(--space-6); text-align: center; }
+.cta-final__inner h2 { color: var(--color-paper); }
+.cta-final__inner p { color: var(--color-slate-light); max-width: 50ch; margin-left: auto; margin-right: auto; }
+.cta-final .btn--primary { background: var(--color-accent); color: var(--color-accent-ink); margin-top: var(--space-3); }
+.cta-final .btn--primary:hover { background: #ffc561; }
+
+@media (max-width: 900px) {
+  .hero__grid, .caminhos__grid, .steps__list, .planos-teaser__grid, .destaques__grid { grid-template-columns: 1fr; }
+  .numeros__grid { grid-template-columns: 1fr 1fr; }
+}

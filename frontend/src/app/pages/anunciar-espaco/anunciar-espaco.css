@@ -1,0 +1,124 @@
+.anunciar {
+  padding: var(--space-6) 0 var(--space-7);
+  min-height: calc(100vh - 68px - 240px);
+}
+
+.anunciar__grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.anunciar__subtitle {
+  color: var(--color-slate);
+  max-width: 52ch;
+  margin-bottom: var(--space-5);
+}
+
+.form__row-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.form__field select {
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  font-size: 1rem;
+  font-family: var(--font-body);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.form__field input[type='number'] {
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  font-size: 1rem;
+  font-family: var(--font-body);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  width: 100%;
+}
+
+.anunciar__usar-sugestao {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  background: none;
+  border: none;
+  color: var(--color-traffic);
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.anunciar__painel {
+  position: sticky;
+  top: calc(68px + var(--space-4));
+}
+
+.blueprint-card--panel {
+  background: var(--color-ink);
+  color: var(--color-paper);
+  padding: var(--space-5);
+}
+
+.anunciar__valor {
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  color: var(--color-accent);
+  margin: var(--space-4) 0 0;
+}
+
+.anunciar__valor-desc {
+  color: var(--color-slate-light);
+  font-size: 0.85rem;
+  margin-bottom: var(--space-4);
+}
+
+.anunciar__formula {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-top: 1px solid rgba(242, 244, 239, 0.14);
+  border-bottom: 1px solid rgba(242, 244, 239, 0.14);
+  padding: var(--space-3) 0;
+  margin: 0 0 var(--space-4);
+}
+
+.anunciar__formula div {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+.anunciar__formula dt {
+  color: var(--color-slate-light);
+}
+
+.anunciar__formula dd {
+  margin: 0;
+  color: var(--color-paper);
+}
+
+.anunciar__explicacao {
+  color: var(--color-slate-light);
+  font-size: 0.88rem;
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .anunciar__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .anunciar__painel {
+    position: static;
+    order: -1;
+  }
+}

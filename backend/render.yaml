@@ -1,0 +1,20 @@
+# Blueprint opcional do Render (Docker). O banco fica no Neon/Supabase; cole a URL em DATABASE_URL.
+services:
+  - type: web
+    name: vagatech-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: Jwt__Key
+        generateValue: true
+      - key: Cors__Origins
+        sync: false
+      - key: Seed__Habilitado
+        value: "true"
+      - key: Seed__SenhaDemo
+        sync: false
