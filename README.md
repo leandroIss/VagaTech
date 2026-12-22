@@ -47,6 +47,17 @@ Pontos de projeto que valem destaque:
 - **Anti-IDOR**: o `UsuarioId` vem sempre do token. Recurso de outra pessoa responde `404`.
 - **Erros padronizados** (RFC 7807) com um campo `codigo` estável, como `LIMITE_PLANO_FREE` e `PERIODO_INDISPONIVEL`.
 
+## Rodar no Visual Studio (passo a passo rápido)
+
+Requisitos: Visual Studio 2022 (17.8+) com a carga **ASP.NET e desenvolvimento para a Web**, Docker Desktop e Node.js LTS.
+
+1. Dê dois cliques em `1-iniciar-banco.bat` (sobe o PostgreSQL no Docker).
+2. Abra `backend\VagaTech.sln` no Visual Studio, defina **VagaTech.Api** como projeto de inicialização e aperte **F5**.
+   O Swagger abre em `http://localhost:8080/swagger` e a API cria as tabelas e os dados de demonstração sozinha.
+3. Dê dois cliques em `2-iniciar-front.bat` e acesse `http://localhost:4200`.
+
+Login de teste: `proprietario@vagatech.com.br` (Pro) ou `empreendedor@vagatech.com.br` (Free), senha `vaga123`.
+
 ## Executar localmente
 
 ### Opção A: Docker (API + banco)
